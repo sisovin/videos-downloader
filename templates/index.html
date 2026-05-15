@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Download Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero-card">
+            <div class="hero-copy">
+                <div class="hero-topline">
+                    <span class="eyebrow">Video Download Studio</span>
+                    <button class="theme-toggle" type="button" aria-label="Toggle dark and light theme">
+                        <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+                        <span class="theme-toggle__label">Dark mode</span>
+                    </button>
+                </div>
+                <h1>Download media with a clean workflow, not a command-line treasure hunt.</h1>
+                <p>
+                    Choose a mode, paste a URL, pick a folder, and monitor progress from a responsive interface that works comfortably on desktop and mobile.
+                </p>
+                <div class="hero-pills">
+                    <span>Mobile-friendly</span>
+                    <span>Live status updates</span>
+                    <span>Directory control</span>
+                </div>
+            </div>
+            <div class="hero-panel">
+                <div class="mini-stat">
+                    <span class="label">Modes</span>
+                    <strong>2 tabs</strong>
+                </div>
+                <div class="mini-stat">
+                    <span class="label">Flow</span>
+                    <strong>Paste → Save → Track</strong>
+                </div>
+                <div class="mini-stat">
+                    <span class="label">Backend</span>
+                    <strong>Flask</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="workspace-card">
+            <div class="tabs" role="tablist" aria-label="Downloader types">
+                <button class="tab-button is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-direct" data-tab-target="direct">
+                    Direct URL Downloader
+                </button>
+                <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-owned" data-tab-target="owned">
+                    Owned Media Downloader
+                </button>
+                <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-youtube" data-tab-target="youtube">
+                    YouTube Downloader
+                </button>
+                <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-facebook" data-tab-target="facebook">
+                    Facebook Downloader
+                </button>
+            </div>
+
+            <section id="panel-direct" class="tab-panel is-active" role="tabpanel" aria-labelledby="direct-tab">
+                <div class="panel-header">
+                    <div>
+                        <h2>Direct URL Downloader</h2>
+                        <p>Best for media files that are directly accessible via an HTTP or HTTPS URL. Watch, playlist, and share pages are not supported in this form.</p>
+                    </div>
+                    <span class="panel-badge">Direct file fetch</span>
+                </div>
+
+                <form class="download-form" data-mode="direct">
+                    <label class="field">
+                        <span>Media URL</span>
+                        <input type="url" name="url" placeholder="https://example.com/files/video.mp4" autocomplete="off" required>
+                        <small>Paste a direct media file URL such as .mp4, .webm, or .mov — not a watch or share page. Examples: https://cdn.example.com/videos/trailer.mp4 or https://media.example.org/clips/highlight.webm</small>
+                    </label>
+
+                    <section class="form-helper">
+                        <div class="helper-header">
+                            <strong>Drag-and-drop URL history</strong>
+                            <button class="secondary-button" type="button" data-clear-history="url">Clear</button>
+                        </div>
+                        <div class="history-dropzone" data-dropzone="url">
+                            Drag a recent URL chip onto the input above, or tap a chip to reuse it.
+                        </div>
+                        <div class="history-chips" data-history-chips="url"></div>
+                    </section>
+
+                    <label class="field">
+                        <span>Output directory</span>
+                        <div class="input-action-row">
+                            <input type="text" name="outputDirectory" placeholder="D:\Downloads\Media" autocomplete="off" required>
+                            <button class="secondary-button browse-directory-button" type="button" data-browse-directory>Browse Directory</button>
+                        </div>
+                        <small>Use any valid folder path on this machine. It will be created if needed.</small>
+                    </label>
+
+                    <section class="form-helper">
+                        <div class="helper-header">
+                            <strong>Recent output directories</strong>
+                            <button class="secondary-button" type="button" data-clear-history="directory">Clear</button>
+                        </div>
+                        <div class="directory-chips" data-directory-chips></div>
+                    </section>
+
+                    <div class="form-actions">
+                        <button class="primary-button" type="submit">Start direct download</button>
+                    </div>
+                </form>
+
+                <section class="status-card" data-status-for="direct">
+                    <div class="status-topline">
+                        <div>
+                            <span class="status-label">Status</span>
+                            <h3>Ready when you are</h3>
+                        </div>
+                        <span class="status-pill is-idle">Idle</span>
+                    </div>
+                    <p class="status-message">Enter a URL and destination folder to begin.</p>
+                    <div class="status-note" hidden>
+                        <strong class="status-note__title"></strong>
+                        <p class="status-note__body"></p>
+                        <div class="status-note__context" hidden></div>
+                        <div class="status-note__command" hidden>
+                            <span class="status-note__context-label">Local command format</span>
+                            <code class="status-note__command-code"></code>
+                            <button class="secondary-button status-note__copy-button" type="button" data-copy-note-command>Copy command format</button>
+                        </div>
+                        <div class="status-note__examples"></div>
+                    </div>
+                    <div class="status-actions">
+                        <button class="secondary-button" type="button" data-cancel-job hidden>Cancel active download</button>
+                    </div>
+                    <div class="progress-track" aria-hidden="true">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="status-meta">
+                        <span class="progress-text">0%</span>
+                        <span class="bytes-text">No transfer started</span>
+                    </div>
+                    <div class="item-progress" hidden>
+                        <div class="item-progress__header">
+                            <span class="result-label">Playlist item progress</span>
+                            <strong class="item-progress__headline"></strong>
+                        </div>
+                        <p class="item-progress__title"></p>
+                        <div class="progress-track item-progress__track" aria-hidden="true">
+                            <div class="progress-fill item-progress__fill"></div>
+                        </div>
+                        <div class="status-meta item-progress__meta">
+                            <span class="item-progress__ratio">0%</span>
+                            <span class="item-progress__bytes">Waiting to start</span>
+                        </div>
+                    </div>
+                    <div class="result-box" hidden>
+                        <span class="result-label">Saved to</span>
+                        <code class="result-path"></code>
+                    </div>
+                    <div class="preview-card" hidden>
+                        <span class="result-label">Preview</span>
+                        <div class="preview-frame"></div>
+                    </div>
+                    <ul class="event-log"></ul>
+                </section>
+            </section>
+
+            <section id="panel-owned" class="tab-panel" role="tabpanel" aria-labelledby="owned-tab">
+                <div class="panel-header">
+                    <div>
+                        <h2>Owned Media Downloader</h2>
+                        <p>Use this mode for media you own or are authorized to download and archive from a direct file URL you control.</p>
+                    </div>
+                    <span class="panel-badge">Managed media</span>
+                </div>
+
+                <form class="download-form" data-mode="owned">
+                    <label class="field">
+                        <span>Owned media URL</span>
+                        <input type="url" name="url" placeholder="https://cdn.yourdomain.com/exports/event-reel.mov" autocomplete="off" required>
+                        <small>Point this to a direct media file you control or are permitted to save. Example: https://assets.example.net/exports/event-reel.mov</small>
+                    </label>
+
+                    <section class="form-helper">
+                        <div class="helper-header">
+                            <strong>Drag-and-drop URL history</strong>
+                            <button class="secondary-button" type="button" data-clear-history="url">Clear</button>
+                        </div>
+                        <div class="history-dropzone" data-dropzone="url">
+                            Drag a recent URL chip onto the input above, or tap a chip to reuse it.
+                        </div>
+                        <div class="history-chips" data-history-chips="url"></div>
+                    </section>
+
+                    <label class="field">
+                        <span>Output directory</span>
+                        <div class="input-action-row">
+                            <input type="text" name="outputDirectory" placeholder="D:\Projects\OwnedMedia" autocomplete="off" required>
+                            <button class="secondary-button browse-directory-button" type="button" data-browse-directory>Browse Directory</button>
+                        </div>
+                        <small>Pick a local folder for your archive or project assets.</small>
+                    </label>
+
+                    <section class="form-helper">
+                        <div class="helper-header">
+                            <strong>Recent output directories</strong>
+                            <button class="secondary-button" type="button" data-clear-history="directory">Clear</button>
+                        </div>
+                        <div class="directory-chips" data-directory-chips></div>
+                    </section>
+
+                    <div class="form-actions">
+                        <button class="primary-button" type="submit">Start owned media download</button>
+                    </div>
+                </form>
+
+                <section class="status-card" data-status-for="owned">
+                    <div class="status-topline">
+                        <div>
+                            <span class="status-label">Status</span>
+                            <h3>Standing by</h3>
+                        </div>
+                        <span class="status-pill is-idle">Idle</span>
+                    </div>
+                    <p class="status-message">Paste your media URL and choose where it should land.</p>
+                    <div class="status-note" hidden>
+                        <strong class="status-note__title"></strong>
+                        <p class="status-note__body"></p>
+                        <div class="status-note__context" hidden></div>
+                        <div class="status-note__command" hidden>
+                            <span class="status-note__context-label">Local command format</span>
+                            <code class="status-note__command-code"></code>
+                            <button class="secondary-button status-note__copy-button" type="button" data-copy-note-command>Copy command format</button>
+                        </div>
+                        <div class="status-note__examples"></div>
+                    </div>
+                    <div class="status-actions">
+                        <button class="secondary-button" type="button" data-cancel-job hidden>Cancel active download</button>
+                    </div>
+                    <div class="progress-track" aria-hidden="true">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="status-meta">
+                        <span class="progress-text">0%</span>
+                        <span class="bytes-text">No transfer started</span>
+                    </div>
+                    <div class="item-progress" hidden>
+                        <div class="item-progress__header">
+                            <span class="result-label">Playlist item progress</span>
+                            <strong class="item-progress__headline"></strong>
+                        </div>
+                        <p class="item-progress__title"></p>
+                        <div class="progress-track item-progress__track" aria-hidden="true">
+                            <div class="progress-fill item-progress__fill"></div>
+                        </div>
+                        <div class="status-meta item-progress__meta">
+                            <span class="item-progress__ratio">0%</span>
+                            <span class="item-progress__bytes">Waiting to start</span>
+                        </div>
+                    </div>
+                    <div class="result-box" hidden>
+                        <span class="result-label">Saved to</span>
+                        <code class="result-path"></code>
+                    </div>
+                    <div class="preview-card" hidden>
+                        <span class="result-label">Preview</span>
+                        <div class="preview-frame"></div>
+                    </div>
+                    <ul class="event-log"></ul>
+                </section>
+            </section>
+
+            <section id="panel-youtube" class="tab-panel" role="tabpanel" aria-labelledby="youtube-tab">
+                <div class="panel-header">
+                    <div>
+                        <h2>YouTube Downloader</h2>
+                        <p>Paste a YouTube video or playlist URL to run the dedicated `pytubefix` workflow from the web UI.</p>
+                    </div>
+                    <span class="panel-badge">Video or playlist</span>
+                </div>
+
+                <form class="download-form" data-mode="youtube">
+                    <label class="field">
+                        <span>YouTube URL</span>
+                        <input type="url" name="url" placeholder="https://www.youtube.com/watch?v=... or https://www.youtube.com/playlist?list=..." autocomplete="off" required>
+                        <small>Supports individual YouTube videos and playlist URLs through your local `yt_video_downloader.py` logic.</small>
+                    </label>
+
+                    <section class="form-helper">
+                        <div class="helper-header">
+                            <strong>Drag-and-drop URL history</strong>
+                            <button class="secondary-button" type="button" data-clear-history="url">Clear</button>
+                        </div>
+                        <div class="history-dropzone" data-dropzone="url">
+                            Drag a recent URL chip onto the input above, or tap a chip to reuse it.
+                        </div>
+                        <div class="history-chips" data-history-chips="url"></div>
+                    </section>
+
+                    <label class="field">
+                        <span>Output directory</span>
+                        <div class="input-action-row">
+                            <input type="text" name="outputDirectory" placeholder="D:\Downloads\YouTube" autocomplete="off" required>
+                            <button class="secondary-button browse-directory-button" type="button" data-browse-directory>Browse Directory</button>
+                        </div>
+                        <small>Choose where downloaded videos should be saved on this machine.</small>
+                    </label>
+
+                    <section class="form-helper">
+                        <div class="helper-header">
+                            <strong>Recent output directories</strong>
+                            <button class="secondary-button" type="button" data-clear-history="directory">Clear</button>
+                        </div>
+                        <div class="directory-chips" data-directory-chips></div>
+                    </section>
+
+                    <div class="form-actions">
+                        <button class="primary-button" type="submit">Start YouTube download</button>
+                    </div>
+                </form>
+
+                <section class="status-card" data-status-for="youtube">
+                    <div class="status-topline">
+                        <div>
+                            <span class="status-label">Status</span>
+                            <h3>Ready for YouTube downloads</h3>
+                        </div>
+                        <span class="status-pill is-idle">Idle</span>
+                    </div>
+                    <p class="status-message">Paste a YouTube video or playlist URL and choose a destination folder.</p>
+                    <div class="status-note" hidden>
+                        <strong class="status-note__title"></strong>
+                        <p class="status-note__body"></p>
+                        <div class="status-note__context" hidden></div>
+                        <div class="status-note__command" hidden>
+                            <span class="status-note__context-label">Local command format</span>
+                            <code class="status-note__command-code"></code>
+                            <button class="secondary-button status-note__copy-button" type="button" data-copy-note-command>Copy command format</button>
+                        </div>
+                        <div class="status-note__examples"></div>
+                    </div>
+                    <div class="status-actions">
+                        <button class="secondary-button" type="button" data-cancel-job hidden>Cancel active download</button>
+                    </div>
+                    <div class="progress-track" aria-hidden="true">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="status-meta">
+                        <span class="progress-text">0%</span>
+                        <span class="bytes-text">No transfer started</span>
+                    </div>
+                    <div class="item-progress" hidden>
+                        <div class="item-progress__header">
+                            <span class="result-label">Playlist item progress</span>
+                            <strong class="item-progress__headline"></strong>
+                        </div>
+                        <p class="item-progress__title"></p>
+                        <div class="progress-track item-progress__track" aria-hidden="true">
+                            <div class="progress-fill item-progress__fill"></div>
+                        </div>
+                        <div class="status-meta item-progress__meta">
+                            <span class="item-progress__ratio">0%</span>
+                            <span class="item-progress__bytes">Waiting to start</span>
+                        </div>
+                    </div>
+                    <div class="result-box" hidden>
+                        <span class="result-label">Saved to</span>
+                        <code class="result-path"></code>
+                    </div>
+                    <div class="preview-card" hidden>
+                        <span class="result-label">Preview</span>
+                        <div class="preview-frame"></div>
+                    </div>
+                    <ul class="event-log"></ul>
+                </section>
+            </section>
+
+            <section id="panel-facebook" class="tab-panel" role="tabpanel" aria-labelledby="facebook-tab">
+                <div class="panel-header">
+                    <div>
+                        <h2>Facebook Downloader</h2>
+                        <p>Paste a Facebook reel, video, or post URL to run the dedicated extraction workflow from the web UI.</p>
+                    </div>
+                    <span class="panel-badge">Page resolver</span>
+                </div>
+
+                <form class="download-form" data-mode="facebook">
+                    <label class="field">
+                        <span>Facebook URL</span>
+                        <input type="url" name="url" placeholder="https://www.facebook.com/..." autocomplete="off" required>
+                        <small>Uses your local `fb_video_downloader.py` logic to resolve the downloadable video URL first, then save it.</small>
+                    </label>
+
+                    <section class="form-helper">
+                        <div class="helper-header">
+                            <strong>Drag-and-drop URL history</strong>
+                            <button class="secondary-button" type="button" data-clear-history="url">Clear</button>
+                        </div>
+                        <div class="history-dropzone" data-dropzone="url">
+                            Drag a recent URL chip onto the input above, or tap a chip to reuse it.
+                        </div>
+                        <div class="history-chips" data-history-chips="url"></div>
+                    </section>
+
+                    <label class="field">
+                        <span>Output directory</span>
+                        <div class="input-action-row">
+                            <input type="text" name="outputDirectory" placeholder="D:\Downloads\Facebook" autocomplete="off" required>
+                            <button class="secondary-button browse-directory-button" type="button" data-browse-directory>Browse Directory</button>
+                        </div>
+                        <small>Choose where the downloaded Facebook video should be stored.</small>
+                    </label>
+
+                    <section class="form-helper">
+                        <div class="helper-header">
+                            <strong>Recent output directories</strong>
+                            <button class="secondary-button" type="button" data-clear-history="directory">Clear</button>
+                        </div>
+                        <div class="directory-chips" data-directory-chips></div>
+                    </section>
+
+                    <div class="form-actions">
+                        <button class="primary-button" type="submit">Start Facebook download</button>
+                    </div>
+                </form>
+
+                <section class="status-card" data-status-for="facebook">
+                    <div class="status-topline">
+                        <div>
+                            <span class="status-label">Status</span>
+                            <h3>Ready for Facebook downloads</h3>
+                        </div>
+                        <span class="status-pill is-idle">Idle</span>
+                    </div>
+                    <p class="status-message">Paste a Facebook video page URL and choose a destination folder.</p>
+                    <div class="status-note" hidden>
+                        <strong class="status-note__title"></strong>
+                        <p class="status-note__body"></p>
+                        <div class="status-note__context" hidden></div>
+                        <div class="status-note__command" hidden>
+                            <span class="status-note__context-label">Local command format</span>
+                            <code class="status-note__command-code"></code>
+                            <button class="secondary-button status-note__copy-button" type="button" data-copy-note-command>Copy command format</button>
+                        </div>
+                        <div class="status-note__examples"></div>
+                    </div>
+                    <div class="status-actions">
+                        <button class="secondary-button" type="button" data-cancel-job hidden>Cancel active download</button>
+                    </div>
+                    <div class="progress-track" aria-hidden="true">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="status-meta">
+                        <span class="progress-text">0%</span>
+                        <span class="bytes-text">No transfer started</span>
+                    </div>
+                    <div class="item-progress" hidden>
+                        <div class="item-progress__header">
+                            <span class="result-label">Playlist item progress</span>
+                            <strong class="item-progress__headline"></strong>
+                        </div>
+                        <p class="item-progress__title"></p>
+                        <div class="progress-track item-progress__track" aria-hidden="true">
+                            <div class="progress-fill item-progress__fill"></div>
+                        </div>
+                        <div class="status-meta item-progress__meta">
+                            <span class="item-progress__ratio">0%</span>
+                            <span class="item-progress__bytes">Waiting to start</span>
+                        </div>
+                    </div>
+                    <div class="result-box" hidden>
+                        <span class="result-label">Saved to</span>
+                        <code class="result-path"></code>
+                    </div>
+                    <div class="preview-card" hidden>
+                        <span class="result-label">Preview</span>
+                        <div class="preview-frame"></div>
+                    </div>
+                    <ul class="event-log"></ul>
+                </section>
+            </section>
+
+            <section class="queue-card">
+                <div class="queue-header">
+                    <div>
+                        <span class="status-label">Download queue</span>
+                        <h2>Active and recent jobs</h2>
+                    </div>
+                    <span class="panel-badge" data-queue-count>0 jobs</span>
+                </div>
+                <div class="queue-list" data-queue-list>
+                    <article class="queue-empty">
+                        <h3>No downloads yet</h3>
+                        <p>Your queue will appear here once you start a job.</p>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

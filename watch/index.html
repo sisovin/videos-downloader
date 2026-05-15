@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opening watch page...</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, Arial, sans-serif;
+      background: #0b1220;
+      color: #ebf3ff;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top left, rgba(64, 144, 255, 0.24), transparent 30%), linear-gradient(180deg, #0b1220 0%, #08101b 100%);
+    }
+
+    .card {
+      width: min(560px, calc(100vw - 32px));
+      padding: 24px;
+      border-radius: 20px;
+      background: rgba(13, 23, 40, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.4rem;
+    }
+
+    p {
+      margin: 0 0 16px;
+      color: #9cb0cf;
+      line-height: 1.6;
+    }
+
+    a {
+      color: #7bb6ff;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <h1>Opening local watch page...</h1>
+    <p>If the redirect does not happen automatically, use the link below.</p>
+    <p><a id="watch-link" href="/mp4/watch.html">Open <code>/mp4/watch.html</code></a></p>
+  </main>
+
+  <script>
+    const target = `/mp4/watch.html${window.location.search}${window.location.hash}`;
+    const link = document.getElementById('watch-link');
+    if (link) {
+      link.href = target;
+    }
+    window.location.replace(target);
+  </script>
+</body>
+
+</html>
